@@ -37,11 +37,10 @@ std::vector<Payload> PayloadsView::ParseJson(const std::string &p_Path) {
   size_t s_Filesize = std::ftell(s_MetaFilePointer);
   std::fseek(s_MetaFilePointer, 0, SEEK_SET);
 
-  std::vector<char> s_RawJson; // TODO: Vector, char array, or calloc?
-  s_RawJson.reserve(s_Filesize + 1);
-  std::memset(&s_RawJson[0], '\0', s_Filesize + 1);
+  std::vector<char> s_RawJson(s_Filesize + 1, '\0');
 
-  if (std::fread(&s_RawJson[0], s_Filesize, sizeof(char), s_MetaFilePointer) != s_Filesize) {
+  if (std::fread(s_RawJson.data(), sizeof(char), s_Filesize, s_MetaFilePointer) != s_Filesize) {
+    std::fclose(s_MetaFilePointer);
     ShowError(std::string(m_App->Lang->Get("errorMetadataRead") + std::string("\n\n") + m_App->Lang->Get("errorPathOutput")), p_Path.c_str());
     return s_TempOutput;
   }
